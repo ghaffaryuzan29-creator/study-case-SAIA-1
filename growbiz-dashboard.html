@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Growbiz — Shopee Ads Analytics Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0e1318;
+    --surface2: #141a22;
+    --border: #1e2a36;
+    --accent: #00e5a0;
+    --accent2: #0090ff;
+    --accent3: #ff6b35;
+    --accent4: #c678ff;
+    --text: #e8f0f8;
+    --muted: #5a7080;
+    --card-glow: 0 0 0 1px rgba(0,229,160,0.08), 0 8px 40px rgba(0,0,0,0.5);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    position: relative;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,229,160,0.04) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -200px; right: -200px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(0,144,255,0.04) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .container { max-width: 1400px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 1; }
+
+  /* HEADER */
+  .header {
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .header-inner { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 24px; }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .brand-logo {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: #000; letter-spacing: -1px;
+  }
+  .brand-name { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .brand-sub { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; margin-top: 2px; }
+  .header-meta { text-align: right; }
+  .period-tag {
+    display: inline-block;
+    background: rgba(0,229,160,0.1);
+    border: 1px solid rgba(0,229,160,0.25);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px; border-radius: 4px; letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .header-title { font-size: 13px; color: var(--muted); margin-top: 6px; font-family: 'JetBrains Mono', monospace; }
+
+  /* SECTION LABELS */
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px; padding-top: 48px;
+  }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 500;
+    color: var(--accent); letter-spacing: 2px;
+    border: 1px solid rgba(0,229,160,0.3);
+    padding: 3px 8px; border-radius: 3px;
+  }
+  .section-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+
+  /* GRID SYSTEMS */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  .grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; }
+  @media (max-width: 1100px) { .grid-4, .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 720px) { .grid-4, .grid-3, .grid-2, .grid-2-1, .grid-1-2 { grid-template-columns: 1fr; } }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: var(--card-glow);
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(0,229,160,0.15); }
+  .card-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; text-transform: uppercase; letter-spacing: 2px;
+    color: var(--muted); margin-bottom: 10px;
+  }
+  .card-value { font-size: 32px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+  .card-sub { font-size: 12px; color: var(--muted); margin-top: 8px; font-family: 'JetBrains Mono', monospace; }
+  .card-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    padding: 3px 8px; border-radius: 4px; margin-top: 10px;
+  }
+  .badge-green { background: rgba(0,229,160,0.12); color: var(--accent); }
+  .badge-blue { background: rgba(0,144,255,0.12); color: var(--accent2); }
+  .badge-orange { background: rgba(255,107,53,0.12); color: var(--accent3); }
+  .badge-purple { background: rgba(198,120,255,0.12); color: var(--accent4); }
+
+  /* BAR CHART */
+  .bar-chart { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; width: 28px; text-align: right; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; position: relative; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 1s cubic-bezier(0.16,1,0.3,1); }
+  .bar-val { font-size: 11px; color: var(--text); font-family: 'JetBrains Mono', monospace; width: 70px; text-align: right; flex-shrink: 0; }
+
+  /* SPARKLINE */
+  .sparkline { display: flex; align-items: flex-end; gap: 5px; height: 50px; margin-top: 12px; }
+  .spark-col { flex: 1; display: flex; align-items: flex-end; gap: 3px; height: 100%; }
+  .spark-bar {
+    flex: 1; border-radius: 3px 3px 0 0;
+    transition: height 1s cubic-bezier(0.16,1,0.3,1);
+    position: relative;
+  }
+  .spark-bar::after {
+    content: attr(data-val);
+    position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+    font-size: 9px; font-family: 'JetBrains Mono', monospace;
+    color: var(--muted); white-space: nowrap; padding-bottom: 3px;
+  }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  .data-table th {
+    text-align: left; padding: 10px 14px;
+    font-size: 10px; font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--muted); border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+  .data-table td {
+    padding: 12px 14px; font-size: 13px;
+    border-bottom: 1px solid rgba(30,42,54,0.5);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .data-table td:first-child { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 13px; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 10px; font-family: 'JetBrains Mono', monospace;
+    font-weight: 500; letter-spacing: 0.5px;
+  }
+  .pill-hero { background: rgba(0,229,160,0.15); color: var(--accent); }
+  .pill-strong { background: rgba(0,144,255,0.12); color: var(--accent2); }
+  .pill-rising { background: rgba(198,120,255,0.12); color: var(--accent4); }
+  .pill-stable { background: rgba(90,112,128,0.2); color: var(--muted); }
+
+  /* ROAS TREND */
+  .roas-row { display: flex; gap: 8px; margin-top: 16px; align-items: stretch; }
+  .roas-cell {
+    flex: 1; background: var(--surface2); border-radius: 8px;
+    padding: 14px 10px; text-align: center;
+    border: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .roas-cell.peak { border-color: rgba(0,229,160,0.3); background: rgba(0,229,160,0.05); }
+  .roas-month { font-size: 9px; font-family: 'JetBrains Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .roas-val { font-size: 22px; font-weight: 800; margin-top: 6px; letter-spacing: -0.5px; }
+  .roas-peak-tag {
+    font-size: 8px; font-family: 'JetBrains Mono', monospace;
+    color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px;
+  }
+
+  /* INSIGHT BLOCKS */
+  .insight-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 4px; }
+  @media (max-width: 860px) { .insight-grid { grid-template-columns: 1fr; } }
+  .insight-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px;
+    position: relative; overflow: hidden;
+  }
+  .insight-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  }
+  .insight-card.g::before { background: linear-gradient(90deg, var(--accent), transparent); }
+  .insight-card.b::before { background: linear-gradient(90deg, var(--accent2), transparent); }
+  .insight-card.o::before { background: linear-gradient(90deg, var(--accent3), transparent); }
+  .insight-card.p::before { background: linear-gradient(90deg, var(--accent4), transparent); }
+  .insight-icon { font-size: 20px; margin-bottom: 10px; }
+  .insight-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .insight-body { font-size: 12px; color: #7a9ab0; line-height: 1.6; font-family: 'JetBrains Mono', monospace; }
+
+  /* KPI TABLE */
+  .kpi-table { width: 100%; border-collapse: collapse; }
+  .kpi-table th {
+    text-align: left; padding: 10px 16px;
+    font-size: 10px; font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--muted); border-bottom: 1px solid var(--border);
+  }
+  .kpi-table td {
+    padding: 13px 16px; font-size: 12px; font-family: 'JetBrains Mono', monospace;
+    border-bottom: 1px solid rgba(30,42,54,0.5);
+    vertical-align: top; line-height: 1.5;
+  }
+  .kpi-table tr:last-child td { border-bottom: none; }
+  .kpi-table tr:hover td { background: rgba(255,255,255,0.015); }
+  .priority-high { color: var(--accent3); font-weight: 600; }
+  .priority-med { color: var(--accent2); font-weight: 600; }
+  .priority-low { color: var(--muted); }
+
+  /* FRAMEWORK STEPS */
+  .framework-steps { display: flex; flex-direction: column; gap: 0; margin-top: 4px; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr;
+    gap: 16px; align-items: start;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .step:last-child { border-bottom: none; }
+  .step-num {
+    width: 40px; height: 40px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: var(--accent);
+    flex-shrink: 0;
+  }
+  .step-content {}
+  .step-title { font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+  .step-desc { font-size: 12px; color: #6a8a9a; line-height: 1.6; font-family: 'JetBrains Mono', monospace; }
+  .step-metric { display: inline-block; margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); background: rgba(0,229,160,0.08); padding: 3px 10px; border-radius: 4px; }
+
+  /* PRODUCT DOMINANCE BARS */
+  .product-bar-section { margin-top: 8px; }
+  .product-bar-item { margin-bottom: 14px; }
+  .product-bar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  .product-name { font-size: 13px; font-weight: 600; }
+  .product-pct { font-size: 12px; font-family: 'JetBrains Mono', monospace; color: var(--muted); }
+  .product-track { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .product-fill { height: 100%; border-radius: 3px; }
+
+  /* GROWTH FUNNEL */
+  .funnel { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .funnel-item {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: relative;
+  }
+  .funnel-label { font-size: 13px; font-weight: 600; }
+  .funnel-val { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 800; }
+  .funnel-arrow { color: var(--accent); font-size: 14px; padding: 0 8px; text-align: center; }
+  .funnel-growth {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    background: rgba(0,229,160,0.1); color: var(--accent);
+    padding: 2px 7px; border-radius: 3px; margin-left: 8px;
+  }
+
+  /* RISK METERS */
+  .risk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+  @media (max-width: 860px) { .risk-grid { grid-template-columns: 1fr; } }
+  .risk-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px;
+  }
+  .risk-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .risk-level {
+    font-size: 10px; font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase; letter-spacing: 1px;
+    padding: 2px 8px; border-radius: 3px; display: inline-block; margin-bottom: 10px;
+  }
+  .risk-high { background: rgba(255,107,53,0.15); color: var(--accent3); }
+  .risk-med { background: rgba(255,200,0,0.1); color: #ffc800; }
+  .risk-low { background: rgba(0,229,160,0.1); color: var(--accent); }
+  .risk-desc { font-size: 11px; color: #5a7080; line-height: 1.6; font-family: 'JetBrains Mono', monospace; }
+  .risk-meter { margin-top: 12px; }
+  .risk-meter-track { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .risk-meter-fill { height: 100%; border-radius: 2px; }
+
+  /* CHART NOTE */
+  .chart-note {
+    margin-top: 12px; padding: 10px 14px;
+    background: rgba(0,144,255,0.06); border: 1px solid rgba(0,144,255,0.15);
+    border-radius: 6px; font-size: 11px; color: #6a9ab0;
+    font-family: 'JetBrains Mono', monospace; line-height: 1.5;
+  }
+  .chart-note strong { color: var(--accent2); }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    margin-top: 64px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+  }
+  .footer-brand { font-size: 13px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .footer-note { font-size: 11px; color: #3a5060; font-family: 'JetBrains Mono', monospace; }
+
+  /* ANIMATE */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate { animation: fadeUp 0.5s ease both; }
+  .d1 { animation-delay: 0.05s; } .d2 { animation-delay: 0.1s; }
+  .d3 { animation-delay: 0.15s; } .d4 { animation-delay: 0.2s; }
+  .d5 { animation-delay: 0.25s; } .d6 { animation-delay: 0.3s; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  .accent-text { color: var(--accent); }
+  .blue-text { color: var(--accent2); }
+  .orange-text { color: var(--accent3); }
+  .purple-text { color: var(--accent4); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header class="header animate">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">GB</div>
+        <div>
+          <div class="brand-name">Growbiz Analytics</div>
+          <div class="brand-sub">Shopee Ads Performance Dashboard</div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div class="period-tag">Oct 2025 → Feb 2026</div>
+        <div class="header-title">Case Study · Shopee Fashion Store</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SECTION 1: BUSINESS GROWTH -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="section-header animate d1">
+    <span class="section-num">01</span>
+    <span class="section-title">Business Growth Overview</span>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="grid-4 animate d2">
+    <div class="card">
+      <div class="card-label">Peak GMV (Feb 2026)</div>
+      <div class="card-value accent-text">499.9<span style="font-size:18px;opacity:0.6">M</span></div>
+      <div class="card-sub">Started at 98.6M (Oct 2025)</div>
+      <div class="card-badge badge-green">▲ +407% in 5 months</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Total Ads Spend (5mo)</div>
+      <div class="card-value blue-text">49.9<span style="font-size:18px;opacity:0.6">M</span></div>
+      <div class="card-sub">4.2M → 19.2M monthly spend</div>
+      <div class="card-badge badge-blue">▲ +357% scale-up</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Average ROAS</div>
+      <div class="card-value" style="color:#ffc800;">23.1<span style="font-size:18px;opacity:0.6">x</span></div>
+      <div class="card-sub">Range: 20.5x – 25.3x</div>
+      <div class="card-badge" style="background:rgba(255,200,0,0.1);color:#ffc800;">✓ Remarkably stable</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Total Ads GMV (5mo)</div>
+      <div class="card-value purple-text">1.14<span style="font-size:18px;opacity:0.6">B</span></div>
+      <div class="card-sub">Generated from 49.9M spend</div>
+      <div class="card-badge badge-purple">∑ 107% avg contribution</div>
+    </div>
+  </div>
+
+  <!-- GMV + Spend Growth -->
+  <div class="grid-2 animate d3" style="margin-top:16px;">
+    <div class="card">
+      <div class="card-label">GMV Growth Trajectory</div>
+      <div class="bar-chart">
+        <div class="bar-row">
+          <div class="bar-label mono" style="font-size:10px;">Oct</div>
+          <div class="bar-track"><div class="bar-fill" style="width:19.7%;background:linear-gradient(90deg,#00e5a0,#00b87a);"></div></div>
+          <div class="bar-val">98.6M</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label mono" style="font-size:10px;">Nov</div>
+          <div class="bar-track"><div class="bar-fill" style="width:29%;background:linear-gradient(90deg,#00e5a0,#00b87a);"></div></div>
+          <div class="bar-val">145.0M</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label mono" style="font-size:10px;">Dec</div>
+          <div class="bar-track"><div class="bar-fill" style="width:28.5%;background:linear-gradient(90deg,#00e5a0,#00b87a);"></div></div>
+          <div class="bar-val">142.4M</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label mono" style="font-size:10px;">Jan</div>
+          <div class="bar-track"><div class="bar-fill" style="width:50.2%;background:linear-gradient(90deg,#0090ff,#0070cc);"></div></div>
+          <div class="bar-val">251.0M</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label mono" style="font-size:10px;">Feb</div>
+          <div class="bar-track"><div class="bar-fill" style="width:100%;background:linear-gradient(90deg,#c678ff,#a050dd);"></div></div>
+          <div class="bar-val">499.9M</div>
+        </div>
+      </div>
+      <div class="chart-note" style="margin-top:14px;"><strong>Note:</strong> Non-linear growth — Jan→Feb jump of +99% signals viral/compound scaling of hero SKU. Plateau in Nov/Dec is pre-scaling buildup phase.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Ads Budget Scaling vs ROAS Stability</div>
+      <div style="margin-top:8px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Budget</th>
+              <th>ROAS</th>
+              <th>Ads GMV</th>
+              <th>Contribution</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Oct</td>
+              <td>4.2M</td>
+              <td style="color:var(--accent);">23.8x</td>
+              <td>99.9M</td>
+              <td style="color:var(--accent3);">101.3%</td>
+            </tr>
+            <tr>
+              <td>Nov</td>
+              <td>5.2M</td>
+              <td style="color:var(--accent);">25.3x</td>
+              <td>131.5M</td>
+              <td>90.7%</td>
+            </tr>
+            <tr>
+              <td>Dec</td>
+              <td>8.3M</td>
+              <td style="color:var(--accent3);">20.5x</td>
+              <td>170.2M</td>
+              <td style="color:var(--accent3);">119.5%</td>
+            </tr>
+            <tr>
+              <td>Jan</td>
+              <td>13.0M</td>
+              <td style="color:var(--accent);">22.1x</td>
+              <td>287.3M</td>
+              <td style="color:var(--accent3);">114.5%</td>
+            </tr>
+            <tr>
+              <td>Feb</td>
+              <td style="color:var(--accent4);">19.2M</td>
+              <td style="color:var(--accent);">23.7x</td>
+              <td>455.6M</td>
+              <td>91.1%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="chart-note"><strong>Key signal:</strong> ROAS stayed 20–25x despite 4.6x budget increase. This confirms the hero SKU has deep, elastic demand with no efficiency ceiling hit yet.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SECTION 2: PRODUCT DOMINANCE -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="section-header animate">
+    <span class="section-num">02</span>
+    <span class="section-title">Product Dominance Analysis</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="grid-2 animate d1">
+    <div class="card">
+      <div class="card-label">Revenue Share — February 2026</div>
+      <div class="product-bar-section">
+        <div class="product-bar-item">
+          <div class="product-bar-header">
+            <span class="product-name accent-text">Sofia Outer <span class="pill pill-hero">HERO SKU</span></span>
+            <span class="product-pct">88.6%</span>
+          </div>
+          <div class="product-track"><div class="product-fill" style="width:88.6%;background:linear-gradient(90deg,#00e5a0,#00b87a);"></div></div>
+        </div>
+        <div class="product-bar-item">
+          <div class="product-bar-header">
+            <span class="product-name blue-text">Faye Top <span class="pill pill-strong">Strong</span></span>
+            <span class="product-pct">1.9%</span>
+          </div>
+          <div class="product-track"><div class="product-fill" style="width:1.9%;background:var(--accent2);"></div></div>
+        </div>
+        <div class="product-bar-item">
+          <div class="product-bar-header">
+            <span class="product-name" style="color:#ffc800;">Shafa Skirt <span class="pill pill-rising">Rising</span></span>
+            <span class="product-pct">1.6%</span>
+          </div>
+          <div class="product-track"><div class="product-fill" style="width:1.6%;background:#ffc800;"></div></div>
+        </div>
+        <div class="product-bar-item">
+          <div class="product-bar-header">
+            <span class="product-name purple-text">Carissa Outer</span>
+            <span class="product-pct">0.7%</span>
+          </div>
+          <div class="product-track"><div class="product-fill" style="width:0.7%;background:var(--accent4);"></div></div>
+        </div>
+        <div class="product-bar-item">
+          <div class="product-bar-header">
+            <span class="product-name" style="color:var(--muted);">Prita Tunic</span>
+            <span class="product-pct">1.0%</span>
+          </div>
+          <div class="product-track"><div class="product-fill" style="width:1%;background:var(--muted);"></div></div>
+        </div>
+      </div>
+      <div class="chart-note"><strong>Risk:</strong> 88.6% revenue concentration in one SKU creates fragility. Recommend developing 2–3 secondary SKUs to ≥10% each.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Hero SKU Revenue Journey — Sofia Outer</div>
+      <div class="funnel" style="margin-top:12px;">
+        <div class="funnel-item">
+          <div>
+            <div class="funnel-label">Oct 2025</div>
+            <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">73.0% share · 60.3% traffic</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="funnel-val accent-text">66.9M</div>
+          </div>
+        </div>
+        <div style="text-align:center;color:var(--accent);font-size:12px;padding:2px 0;">↓</div>
+        <div class="funnel-item">
+          <div><div class="funnel-label">Jan 2026</div></div>
+          <div style="text-align:right;"><div class="funnel-val accent-text">~219M <span class="funnel-growth">+227%</span></div></div>
+        </div>
+        <div style="text-align:center;color:var(--accent);font-size:12px;padding:2px 0;">↓</div>
+        <div class="funnel-item" style="border-color:rgba(0,229,160,0.25);background:rgba(0,229,160,0.04);">
+          <div>
+            <div class="funnel-label">Feb 2026 🔥</div>
+            <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">88.6% share · Ads ROAS 25.8x</div>
+          </div>
+          <div style="text-align:right;"><div class="funnel-val accent-text">408.7M <span class="funnel-growth">+511%</span></div></div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <div class="card-label">SKU Classification Matrix</div>
+        <table class="data-table" style="margin-top:8px;">
+          <thead><tr><th>SKU</th><th>Role</th><th>Oct GMV</th><th>Feb GMV</th><th>Growth</th></tr></thead>
+          <tbody>
+            <tr><td>Sofia Outer</td><td><span class="pill pill-hero">Hero</span></td><td>66.9M</td><td>408.7M</td><td class="accent-text">+511%</td></tr>
+            <tr><td>Faye Top</td><td><span class="pill pill-strong">Support</span></td><td>7.1M</td><td>9.6M</td><td>+35%</td></tr>
+            <tr><td>Shafa Skirt</td><td><span class="pill pill-rising">Rising</span></td><td>4.5M</td><td>7.9M</td><td style="color:#ffc800;">+76%</td></tr>
+            <tr><td>Carissa Outer</td><td><span class="pill pill-rising">Rising</span></td><td>0.97M</td><td>3.3M</td><td style="color:#ffc800;">+240%</td></tr>
+            <tr><td>Prita Tunic</td><td><span class="pill pill-stable">Stable</span></td><td>4.4M</td><td>4.8M</td><td class="muted">+9%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SECTION 3: ADS EFFICIENCY -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="section-header animate">
+    <span class="section-num">03</span>
+    <span class="section-title">Ads Efficiency & ROAS Analysis</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="grid-2-1 animate d1">
+    <div class="card">
+      <div class="card-label">Store-Level ROAS Trend</div>
+      <div class="roas-row">
+        <div class="roas-cell">
+          <div class="roas-month">Oct</div>
+          <div class="roas-val" style="color:var(--accent);">23.8x</div>
+        </div>
+        <div class="roas-cell peak">
+          <div class="roas-month">Nov</div>
+          <div class="roas-val" style="color:var(--accent);">25.3x</div>
+          <div class="roas-peak-tag">▲ PEAK</div>
+        </div>
+        <div class="roas-cell">
+          <div class="roas-month">Dec</div>
+          <div class="roas-val" style="color:var(--accent3);">20.5x</div>
+        </div>
+        <div class="roas-cell">
+          <div class="roas-month">Jan</div>
+          <div class="roas-val" style="color:var(--accent);">22.1x</div>
+        </div>
+        <div class="roas-cell">
+          <div class="roas-month">Feb</div>
+          <div class="roas-val" style="color:var(--accent);">23.7x</div>
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <div class="bar-chart">
+          <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;">Spend vs Ads GMV Efficiency</div>
+          <div class="bar-row">
+            <div class="bar-label">Oct</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:21.9%;background:rgba(0,229,160,0.5);"></div>
+            </div>
+            <div class="bar-val" style="color:var(--muted);font-size:10px;">4.2M spent → 99.9M GMV</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Nov</div>
+            <div class="bar-track"><div class="bar-fill" style="width:28.9%;background:rgba(0,229,160,0.55);"></div></div>
+            <div class="bar-val" style="color:var(--muted);font-size:10px;">5.2M spent → 131.5M GMV</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Dec</div>
+            <div class="bar-track"><div class="bar-fill" style="width:37.4%;background:rgba(255,107,53,0.5);"></div></div>
+            <div class="bar-val" style="color:var(--muted);font-size:10px;">8.3M spent → 170.2M GMV</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Jan</div>
+            <div class="bar-track"><div class="bar-fill" style="width:63.1%;background:rgba(0,144,255,0.55);"></div></div>
+            <div class="bar-val" style="color:var(--muted);font-size:10px;">13.0M spent → 287.3M GMV</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Feb</div>
+            <div class="bar-track"><div class="bar-fill" style="width:100%;background:linear-gradient(90deg,#c678ff,#a050dd);"></div></div>
+            <div class="bar-val" style="color:var(--muted);font-size:10px;">19.2M spent → 455.6M GMV</div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-note"><strong>Interpretation:</strong> Dec dip to 20.5x ROAS during aggressive budget step-up (8.3M) is normal — the system recalibrated and recovered to 23.7x by Feb despite 2.3x more spend.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Efficiency Score</div>
+      <div style="margin-top:12px;display:flex;flex-direction:column;gap:12px;">
+        <div style="background:var(--surface2);border-radius:8px;padding:16px;border:1px solid var(--border);">
+          <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Budget Efficiency Ratio</div>
+          <div style="font-size:28px;font-weight:800;color:var(--accent);">22.9x</div>
+          <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:4px;">Avg GMV per IDR of spend</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:8px;padding:16px;border:1px solid var(--border);">
+          <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Spend Elasticity</div>
+          <div style="font-size:28px;font-weight:800;color:var(--accent2);">1.86x</div>
+          <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:4px;">GMV growth per 1x budget increase</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:8px;padding:16px;border:1px solid var(--border);">
+          <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Ads Budget as % GMV</div>
+          <div style="font-size:28px;font-weight:800;color:var(--accent3);">3.8%</div>
+          <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:4px;">Average cost of ads vs total revenue</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SECTION 4: PRODUCT ADS PERFORMANCE -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="section-header animate">
+    <span class="section-num">04</span>
+    <span class="section-title">Product-Level Ads Performance</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="grid-2 animate d2">
+    <div class="card">
+      <div class="card-label">ROAS by Product — October 2025 (Baseline)</div>
+      <table class="data-table">
+        <thead><tr><th>Product</th><th>Spend</th><th>Ads GMV</th><th>ROAS</th><th>Tier</th></tr></thead>
+        <tbody>
+          <tr><td>Sofia Outer</td><td>2.18M</td><td>65.8M</td><td class="accent-text">30.2x</td><td><span class="pill pill-hero">S+</span></td></tr>
+          <tr><td>Faye Top</td><td>506K</td><td>10.5M</td><td style="color:var(--accent2);">20.8x</td><td><span class="pill pill-strong">A</span></td></tr>
+          <tr><td>Carissa Outer</td><td>101K</td><td>1.85M</td><td style="color:var(--accent2);">18.3x</td><td><span class="pill pill-strong">A</span></td></tr>
+          <tr><td>Clemira Outer</td><td>52K</td><td>934K</td><td style="color:var(--accent2);">18.1x</td><td><span class="pill pill-strong">A</span></td></tr>
+          <tr><td>Prita Tunic</td><td>372K</td><td>6.6M</td><td>17.7x</td><td><span class="pill pill-rising">B</span></td></tr>
+          <tr><td>Selma Vest</td><td>260K</td><td>4.1M</td><td>15.7x</td><td><span class="pill pill-rising">B</span></td></tr>
+          <tr><td>Shafa Skirt</td><td>354K</td><td>5.6M</td><td>15.8x</td><td><span class="pill pill-rising">B</span></td></tr>
+          <tr><td>Catalina Pants</td><td>374K</td><td>4.5M</td><td style="color:var(--accent3);">12.1x</td><td><span class="pill pill-stable">C</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-label">ROAS by Product — February 2026 (Peak)</div>
+      <table class="data-table">
+        <thead><tr><th>Product</th><th>Spend</th><th>Ads GMV</th><th>ROAS</th><th>Change</th></tr></thead>
+        <tbody>
+          <tr><td>Sofia Outer</td><td>14.6M</td><td>377.9M</td><td class="accent-text">25.8x</td><td style="color:var(--muted);font-size:11px;">−4.4x (vol)</td></tr>
+          <tr><td>Faye Top</td><td>1.33M</td><td>24.8M</td><td style="color:var(--accent2);">18.6x</td><td class="accent-text" style="font-size:11px;">−2.2x stable</td></tr>
+          <tr><td>Shafa Skirt</td><td>554K</td><td>10.5M</td><td style="color:var(--accent2);">19.0x</td><td class="accent-text" style="font-size:11px;">▲ +3.2x</td></tr>
+          <tr><td>Carissa Outer</td><td>608K</td><td>9.7M</td><td style="color:var(--accent2);">16.0x</td><td class="accent-text" style="font-size:11px;">▲ +3.0x (6x spend)</td></tr>
+          <tr><td>Prita Tunic</td><td>410K</td><td>7.2M</td><td style="color:var(--accent2);">17.5x</td><td style="color:var(--muted);font-size:11px;">≈ flat</td></tr>
+        </tbody>
+      </table>
+      <div class="chart-note" style="margin-top:12px;"><strong>Pattern:</strong> Sofia's ROAS drop from 30.2x → 25.8x is healthy — it's a volume-driven normalization, not efficiency decay. Shafa Skirt is the most improved performer and next scaling candidate.</div>
+
+      <div style="margin-top:16px;">
+        <div class="card-label">Scaling Potential Matrix</div>
+        <table class="data-table" style="margin-top:6px;">
+          <thead><tr><th>SKU</th><th>ROAS Trend</th><th>Potential</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>Sofia Outer</td><td class="accent-text">Stable 25x+</td><td>✓ Proven</td><td style="color:var(--accent);">Max budget</td></tr>
+            <tr><td>Shafa Skirt</td><td style="color:var(--accent2);">↑ Improving</td><td>High</td><td style="color:var(--accent2);">2x budget</td></tr>
+            <tr><td>Carissa Outer</td><td style="color:var(--accent2);">↑ Rising</td><td>Medium</td><td style="color:var(--accent2);">Test 3x</td></tr>
+            <tr><td>Faye Top</td><td>→ Stable</td><td>Medium</td><td style="color:var(--muted);">Maintain</td></tr>
+            <tr><td>Prita Tunic</td><td style="color:var(--accent3);">→ Flat</td><td>Low</td><td style="color:var(--muted);">Hold/review</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SECTION 5: GROWTH DRIVERS -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="section-header animate">
+    <span class="section-num">05</span>
+    <span class="section-title">Growth Drivers — 98M → 499M in 5 Months</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="insight-grid animate d1">
+    <div class="insight-card g">
+      <div class="insight-icon">🎯</div>
+      <div class="insight-title">Driver 1: Hero SKU Flywheel</div>
+      <div class="insight-body">Sofia Outer started at 30.2x ROAS in Oct — a clear signal of strong product-market fit. Growbiz identified this and aggressively channeled budget into it. Sofia's ads spend went from 2.18M → 14.6M (6.7x increase), while its ROAS held above 25x. This "compound funnel" drove 511% revenue growth for one SKU, carrying the entire store.</div>
+    </div>
+    <div class="insight-card b">
+      <div class="insight-icon">📈</div>
+      <div class="insight-title">Driver 2: Disciplined Budget Escalation</div>
+      <div class="insight-body">Budget was NOT dumped all at once. Growbiz scaled in clear phases: 4.2M → 5.2M → 8.3M → 13.0M → 19.2M. Each jump was calibrated against prior ROAS. The key test was the Dec jump (4.2M → 8.3M): ROAS dropped to 20.5x but held. This passed the "stress test", justifying the Jan→Feb doubling to 19.2M.</div>
+    </div>
+    <div class="insight-card o">
+      <div class="insight-icon">🔁</div>
+      <div class="insight-title">Driver 3: Ads GMV > Actual GMV (Halo Effect)</div>
+      <div class="insight-body">In Dec and Jan, Ads GMV (170.2M, 287.3M) exceeded Actual GMV (142.4M, 251.0M) — contribution rates of 119% and 114%. This halo effect means ads-driven traffic created organic conversions and repeat buyers. This is the most powerful sign of brand resonance forming around Sofia Outer inside Shopee's algorithm.</div>
+    </div>
+    <div class="insight-card p">
+      <div class="insight-icon">⚡</div>
+      <div class="insight-title">Driver 4: Jan→Feb Demand Spike (+99%)</div>
+      <div class="insight-body">February 2026 saw GMV nearly double from 251M to 499M. This likely reflects a combination of Shopee's 2.2 sale event, accumulated seller ranking boost from prior months of high ad spend, and organic search prominence earned through sustained impression share. Growbiz capitalized by pre-loading 19.2M in budget.</div>
+    </div>
+    <div class="insight-card b">
+      <div class="insight-icon">🧪</div>
+      <div class="insight-title">Driver 5: Portfolio Budget Discipline</div>
+      <div class="insight-body">Low-ROAS products (Catalina Pants at 12.1x, Selma Vest at 15.7x) were quietly deprioritized by Nov–Dec while high-ROAS SKUs got more budget. This concentration strategy is unconventional but data-driven — it's what allowed Sofia to hit 14.6M in Feb spend without cannibalizing the rest.</div>
+    </div>
+    <div class="insight-card g">
+      <div class="insight-icon">📊</div>
+      <div class="insight-title">Driver 6: Traffic-to-Revenue Conversion Signal</div>
+      <div class="insight-body">Sofia held 60.3% traffic share AND 73% revenue share in Oct — meaning its conversion rate and average order value were both above the store average. This product economics profile (high traffic capture + high value extraction) is the true foundation. Other SKUs showed weaker conversion leverage despite receiving traffic.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SECTION 6: SCALING FRAMEWORK -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="section-header animate">
+    <span class="section-num">06</span>
+    <span class="section-title">Scaling Framework — Reusable Pattern</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="grid-2 animate d1">
+    <div class="card">
+      <div class="card-label">The Growbiz 5-Phase Scaling Pattern</div>
+      <div class="framework-steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">Hero Identification Phase</div>
+            <div class="step-desc">Run low-budget ads across all SKUs (equal allocation). Rank by ROAS after 2–4 weeks. Any SKU above 20x ROAS is a Hero candidate. Flag the top performer for scaling. Eliminate or pause anything below 12x.</div>
+            <div class="step-metric">Threshold: ROAS ≥ 20x · Duration: 2–4 weeks</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">Validation & Stress Test</div>
+            <div class="step-desc">Double the hero's budget once. Monitor for ROAS drop. If ROAS stays within 15% of baseline, the product has elastic demand and passes the stress test. If ROAS drops >20%, investigate listing quality or audience saturation first.</div>
+            <div class="step-metric">Pass criteria: ROAS drop ≤ 15% · 2x budget test</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">Aggressive Scale-Up</div>
+            <div class="step-desc">Once validated, increase budget by 50–100% per month. Maintain a monthly ROAS floor (e.g. 18x minimum). Redirect budget from low-ROAS SKUs into the hero. Allow hero to take 70–80% of total ads budget.</div>
+            <div class="step-metric">Budget concentration: 70–80% on hero · Floor ROAS: 18x</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <div class="step-title">Organic Amplification</div>
+            <div class="step-desc">High ad spend on hero boosts Shopee search rank, reviews, and social proof. Monitor Ads GMV vs Actual GMV ratio. If Ads Contribution exceeds 110%, it signals halo effect — organic demand is being generated. At this point, even organic sales benefit.</div>
+            <div class="step-metric">Halo trigger: Ads Contribution ≥ 110%</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <div class="step-title">Portfolio Diversification</div>
+            <div class="step-desc">Once hero reaches GMV plateau or ROAS softens below 20x, rotate attention to the next-highest ROAS SKU. The goal is to develop 2–3 "support" products to ≥10% revenue share each, reducing hero dependency below 70%.</div>
+            <div class="step-metric">Diversification target: Hero GMV share ≤ 70%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Decision Matrix — Budget Allocation Rules</div>
+      <table class="data-table" style="margin-top:8px;">
+        <thead><tr><th>ROAS Range</th><th>Label</th><th>Budget Action</th><th>Priority</th></tr></thead>
+        <tbody>
+          <tr><td class="accent-text">≥ 25x</td><td><span class="pill pill-hero">Hero S+</span></td><td>Max allocation · Scale fast</td><td style="color:var(--accent);">P1</td></tr>
+          <tr><td style="color:var(--accent2);">20–25x</td><td><span class="pill pill-strong">Strong A</span></td><td>Increase 50% monthly</td><td style="color:var(--accent2);">P2</td></tr>
+          <tr><td style="color:#ffc800;">15–20x</td><td><span class="pill pill-rising">Growth B</span></td><td>Maintain + test 1.5x</td><td style="color:#ffc800;">P3</td></tr>
+          <tr><td style="color:var(--accent3);">12–15x</td><td><span class="pill pill-stable">Monitor C</span></td><td>Hold budget flat</td><td style="color:var(--muted);">P4</td></tr>
+          <tr><td style="color:#e05050;">< 12x</td><td><span class="pill" style="background:rgba(224,80,80,0.15);color:#e05050;">Pause D</span></td><td>Pause ads · Review listing</td><td style="color:#e05050;">–</td></tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:20px;">
+        <div class="card-label">Budget Concentration Formula</div>
+        <div style="background:var(--surface2);border-radius:8px;padding:16px;margin-top:8px;border:1px solid var(--border);">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.8;color:#8ab0c0;">
+            <span style="color:var(--accent);">Hero_Budget%</span> = MIN(80%, ROAS_hero / ROAS_avg × 60%)<br>
+            <span style="color:var(--accent2);">Support_Budget%</span> = (100% - Hero%) × SKU_ROAS_weight<br>
+            <span style="color:var(--muted);">// Rebalance monthly after performance review</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;">
+        <div class="card-label">Growth Stage Benchmarks</div>
+        <table class="data-table" style="margin-top:8px;">
+          <thead><tr><th>Stage</th><th>GMV Range</th><th>Avg ROAS Target</th><th>Hero Share</th></tr></thead>
+          <tbody>
+            <tr><td style="color:var(--muted);">Early</td><td>&lt; 100M</td><td>≥ 18x</td><td>&lt; 60%</td></tr>
+            <tr><td style="color:var(--accent2);">Growth</td><td>100–250M</td><td>≥ 20x</td><td>60–75%</td></tr>
+            <tr><td style="color:var(--accent);">Scale</td><td>250–500M</td><td>≥ 22x</td><td>75–88%</td></tr>
+            <tr><td style="color:var(--accent4);">Mature</td><td>&gt; 500M</td><td>≥ 20x</td><td>Target &lt; 70%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SECTION 7: MONITORING SYSTEM -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="section-header animate">
+    <span class="section-num">07</span>
+    <span class="section-title">Monthly KPI Monitoring System</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="card animate d1" style="overflow-x:auto;">
+    <div class="card-label">Core KPI Dashboard — Monthly Tracking Table</div>
+    <table class="kpi-table" style="margin-top:12px;">
+      <thead>
+        <tr>
+          <th>KPI</th>
+          <th>Formula / Source</th>
+          <th>Green (Healthy)</th>
+          <th>Yellow (Watch)</th>
+          <th>Red (Alert)</th>
+          <th>Priority</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Store ROAS</strong></td>
+          <td>Total Ads GMV / Total Spend</td>
+          <td class="accent-text">≥ 20x</td>
+          <td style="color:#ffc800;">15–20x</td>
+          <td style="color:var(--accent3);">< 15x</td>
+          <td class="priority-high">HIGH</td>
+        </tr>
+        <tr>
+          <td><strong>Hero SKU ROAS</strong></td>
+          <td>Hero Ads GMV / Hero Spend</td>
+          <td class="accent-text">≥ 22x</td>
+          <td style="color:#ffc800;">18–22x</td>
+          <td style="color:var(--accent3);">< 18x</td>
+          <td class="priority-high">HIGH</td>
+        </tr>
+        <tr>
+          <td><strong>GMV MoM Growth</strong></td>
+          <td>(GMV_n - GMV_n-1) / GMV_n-1</td>
+          <td class="accent-text">≥ 20%</td>
+          <td style="color:#ffc800;">5–20%</td>
+          <td style="color:var(--accent3);">< 5%</td>
+          <td class="priority-high">HIGH</td>
+        </tr>
+        <tr>
+          <td><strong>Ads Contribution %</strong></td>
+          <td>Ads GMV / Total GMV × 100</td>
+          <td class="accent-text">85–115%</td>
+          <td style="color:#ffc800;">70–85%</td>
+          <td style="color:var(--accent3);">< 70% or > 130%</td>
+          <td class="priority-high">HIGH</td>
+        </tr>
+        <tr>
+          <td><strong>Hero Revenue Concentration</strong></td>
+          <td>Hero GMV / Total GMV</td>
+          <td class="accent-text">< 75%</td>
+          <td style="color:#ffc800;">75–88%</td>
+          <td style="color:var(--accent3);">> 88%</td>
+          <td class="priority-med">MED</td>
+        </tr>
+        <tr>
+          <td><strong>Budget Efficiency Ratio</strong></td>
+          <td>GMV / Ads Spend (same as ROAS)</td>
+          <td class="accent-text">≥ 20x</td>
+          <td style="color:#ffc800;">15–20x</td>
+          <td style="color:var(--accent3);">< 15x</td>
+          <td class="priority-high">HIGH</td>
+        </tr>
+        <tr>
+          <td><strong>Spend Scaling Rate</strong></td>
+          <td>(Spend_n / Spend_n-1) - 1</td>
+          <td class="accent-text">20–60% MoM</td>
+          <td style="color:#ffc800;">60–100%</td>
+          <td style="color:var(--accent3);">> 100% or neg</td>
+          <td class="priority-med">MED</td>
+        </tr>
+        <tr>
+          <td><strong>Portfolio ROAS Spread</strong></td>
+          <td>Max SKU ROAS - Min SKU ROAS</td>
+          <td class="accent-text">< 10x spread</td>
+          <td style="color:#ffc800;">10–18x spread</td>
+          <td style="color:var(--accent3);">> 18x spread</td>
+          <td class="priority-med">MED</td>
+        </tr>
+        <tr>
+          <td><strong>Rising SKU ROAS</strong></td>
+          <td>2nd/3rd highest ROAS SKU</td>
+          <td class="accent-text">≥ 16x</td>
+          <td style="color:#ffc800;">12–16x</td>
+          <td style="color:var(--accent3);">< 12x</td>
+          <td class="priority-med">MED</td>
+        </tr>
+        <tr>
+          <td><strong>Traffic-to-Revenue Ratio</strong></td>
+          <td>Revenue% / Traffic% per SKU</td>
+          <td class="accent-text">≥ 1.2</td>
+          <td style="color:#ffc800;">0.8–1.2</td>
+          <td style="color:var(--accent3);">< 0.8</td>
+          <td class="priority-low">LOW</td>
+        </tr>
+        <tr>
+          <td><strong>Ads Cost % of GMV</strong></td>
+          <td>Spend / GMV × 100</td>
+          <td class="accent-text">< 5%</td>
+          <td style="color:#ffc800;">5–8%</td>
+          <td style="color:var(--accent3);">> 8%</td>
+          <td class="priority-med">MED</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Risk Monitoring -->
+  <div style="margin-top:16px;">
+    <div style="margin-bottom:12px;">
+      <div class="card-label" style="padding:0;">Risk Monitoring — Active Flags for This Store</div>
+    </div>
+    <div class="risk-grid animate d2">
+      <div class="risk-card">
+        <div class="risk-title">SKU Concentration Risk</div>
+        <div class="risk-level risk-high">HIGH RISK</div>
+        <div class="risk-desc">Sofia Outer = 88.6% revenue. One product disruption (stock-out, listing ban, algorithm change) would collapse the store. Target: develop 2 support SKUs to ≥10% share each within 60 days.</div>
+        <div class="risk-meter" style="margin-top:10px;">
+          <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--muted);margin-bottom:4px;">Current risk level</div>
+          <div class="risk-meter-track"><div class="risk-meter-fill" style="width:88%;background:var(--accent3);"></div></div>
+        </div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-title">ROAS Decay Risk</div>
+        <div class="risk-level risk-med">WATCH</div>
+        <div class="risk-desc">Sofia's ROAS dropped from 30.2x → 25.8x as spend scaled from 2.18M → 14.6M. If ROAS falls below 18x during further scaling, audience saturation or competitor invasion may be occurring. Monitor weekly during scale-up phases.</div>
+        <div class="risk-meter" style="margin-top:10px;">
+          <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--muted);margin-bottom:4px;">Current risk level</div>
+          <div class="risk-meter-track"><div class="risk-meter-fill" style="width:42%;background:#ffc800;"></div></div>
+        </div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-title">Budget Overscaling Risk</div>
+        <div class="risk-level risk-low">MANAGED</div>
+        <div class="risk-desc">Feb budget hit 19.2M. The store's 5-month pattern shows disciplined phase scaling. Risk is manageable if ROAS floor (18x) is enforced. Any month with budget increase > 60% should trigger a 2-week ROAS watch window.</div>
+        <div class="risk-meter" style="margin-top:10px;">
+          <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--muted);margin-bottom:4px;">Current risk level</div>
+          <div class="risk-meter-track"><div class="risk-meter-fill" style="width:28%;background:var(--accent);"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart Recommendations -->
+  <div class="section-header animate" style="padding-top:36px;">
+    <span class="section-num">→</span>
+    <span class="section-title">Chart & Implementation Recommendations</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="grid-3 animate d1">
+    <div class="card">
+      <div class="card-label">Google Sheets Setup</div>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+        <div style="background:var(--surface2);border-radius:6px;padding:12px;border:1px solid var(--border);">
+          <div style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--accent2);">Tab 1: Raw Data</div>
+          <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">Monthly: Date | GMV | Spend | ROAS | AdsGMV | Contribution%</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:6px;padding:12px;border:1px solid var(--border);">
+          <div style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--accent2);">Tab 2: SKU Performance</div>
+          <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">Month | SKU | Spend | AdsGMV | ROAS | TotalGMV | RevenueShare%</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:6px;padding:12px;border:1px solid var(--border);">
+          <div style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--accent2);">Tab 3: KPI Dashboard</div>
+          <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">Conditional formatting: Green/Yellow/Red auto from KPI thresholds. Sparklines for ROAS trend.</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:6px;padding:12px;border:1px solid var(--border);">
+          <div style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--accent2);">Suggested Charts</div>
+          <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">• Dual-axis: GMV + ROAS over time<br>• Stacked bar: Revenue by SKU<br>• Scatter: Spend vs ROAS by SKU</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Notion / BI Dashboard</div>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+        <div style="background:var(--surface2);border-radius:6px;padding:12px;border:1px solid var(--border);">
+          <div style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--accent4);">Page 1: Executive Summary</div>
+          <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">4 KPI scorecards (GMV, ROAS, Growth, Contribution). Status badges. Month-over-month delta.</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:6px;padding:12px;border:1px solid var(--border);">
+          <div style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--accent4);">Page 2: Product Deep-Dive</div>
+          <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">Per-SKU table with ROAS tier auto-tagging (S+/A/B/C/D). Filter by month. Hero flag column.</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:6px;padding:12px;border:1px solid var(--border);">
+          <div style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--accent4);">Page 3: Risk Tracker</div>
+          <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">Automated alerts when ROAS < threshold. SKU concentration bar. Budget scaling rate warning.</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:6px;padding:12px;border:1px solid var(--border);">
+          <div style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--accent4);">BI Tools (Looker/Metabase)</div>
+          <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">• Line chart: GMV & ROAS dual-axis<br>• Treemap: SKU revenue share<br>• Heatmap: ROAS by SKU × Month<br>• Funnel: Spend → AdsGMV → GMV</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Monthly Review Checklist</div>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;font-family:'JetBrains Mono',monospace;font-size:12px;">
+        <div style="display:flex;gap:8px;align-items:flex-start;padding:8px;background:var(--surface2);border-radius:6px;">
+          <span style="color:var(--accent);flex-shrink:0;">✓</span>
+          <span style="color:#7a9ab0;">Check store ROAS vs 20x floor</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-start;padding:8px;background:var(--surface2);border-radius:6px;">
+          <span style="color:var(--accent);flex-shrink:0;">✓</span>
+          <span style="color:#7a9ab0;">Review hero SKU ROAS trend (3-month)</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-start;padding:8px;background:var(--surface2);border-radius:6px;">
+          <span style="color:var(--accent);flex-shrink:0;">✓</span>
+          <span style="color:#7a9ab0;">Calculate Ads Contribution % per SKU</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-start;padding:8px;background:var(--surface2);border-radius:6px;">
+          <span style="color:var(--accent);flex-shrink:0;">✓</span>
+          <span style="color:#7a9ab0;">Identify fastest-improving ROAS SKU</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-start;padding:8px;background:var(--surface2);border-radius:6px;">
+          <span style="color:var(--accent);flex-shrink:0;">✓</span>
+          <span style="color:#7a9ab0;">Update hero concentration % flag</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-start;padding:8px;background:var(--surface2);border-radius:6px;">
+          <span style="color:var(--accent);flex-shrink:0;">✓</span>
+          <span style="color:#7a9ab0;">Set next month's budget recommendation</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-start;padding:8px;background:var(--surface2);border-radius:6px;">
+          <span style="color:var(--accent);flex-shrink:0;">✓</span>
+          <span style="color:#7a9ab0;">Review paused SKUs — test or cut?</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-start;padding:8px;background:var(--surface2);border-radius:6px;">
+          <span style="color:var(--accent);flex-shrink:0;">✓</span>
+          <span style="color:#7a9ab0;">Document any external events (sales, promos)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer animate">
+    <div class="footer-brand">Growbiz Analytics Dashboard · Shopee Ads Case Study</div>
+    <div class="footer-note">Oct 2025 – Feb 2026 · Reusable for all Shopee performance marketing clients</div>
+  </footer>
+
+</div>
+
+<script>
+  // Animate bars on load
+  document.addEventListener('DOMContentLoaded', () => {
+    const bars = document.querySelectorAll('.bar-fill, .product-fill, .risk-meter-fill');
+    bars.forEach(bar => {
+      const w = bar.style.width;
+      bar.style.width = '0';
+      setTimeout(() => { bar.style.width = w; }, 200);
+    });
+  });
+</script>
+</body>
+</html>
